@@ -6,12 +6,21 @@ A transparent, rule-based fundamental credit-risk screening framework applied to
 
 ## Key Findings (Executive Summary)
 
+Higher Risk Consistently Means Lower Returns: Typical future returns drop steadily as a company's risk tier rises—from +0.06% for Low Risk firms (3,095 companies) to -2.42% for Moderate Risk (677), down to -5.98% for High Risk (267). That is a statistically reliable 6.04 percentage-point gap between the safest and riskiest groups.
+
+Works Across Every Company Size: The same pattern holds whether you look at tiny, mid-sized, or large companies—Low Risk firms outperform High Risk firms in every bracket:
+
+
+
+
+
+
 - **Monotonic Risk Separation:** Forward median returns decline steadily across tiers: **+0.06%** (`Low Risk 0–1`, n = 3,095) → **-2.42%** (`Moderate Risk 2`, n = 677) → **-5.98%** (`High Risk 3–5`, n = 267) — a **6.04 percentage-point** Low-vs-High spread (Mann-Whitney *p* = 4.73 × 10⁻⁴¹).
 - **Consistent Across Company Sizes:** Risk separation holds strictly monotonically within every market-cap bucket:
-  - **Micro-cap (`< ₹100 Cr`):** `-2.61%` (n = 964) → `-3.03%` (n = 379) → `-6.23%` (n = 180)
+  - **Micro-cap (`under ₹100 Cr`):** `-2.61%` (n = 964) → `-3.03%` (n = 379) → `-6.23%` (n = 180)
   - **Small-cap (`₹100–1,000 Cr`):** `-0.45%` (n = 994) → `-1.28%` (n = 204) → `-5.28%` (n = 70)
-  - **Mid/Large-cap (`≥ ₹1,000 Cr`):** `+2.68%` (n = 1,137) → `+0.10%` (n = 94) → `-6.95%` (n = 17)
-- **All 5 Standalone Risk Flags Point in the Expected Direction** (`flag = 0` minus `flag = 1` median forward return):
+  - **Mid/Large-cap (`₹1,000 Cr+`):** `+2.68%` (n = 1,137) → `+0.10%` (n = 94) → `-6.95%` (n = 17)
+- **Every Individual Warning Sign Adds Value: On its own, avoiding each of the 5 risk flags led to better typical returns:** (`flag = 0` minus `flag = 1` median forward return):
   - **Heavy Debt / Insolvency & Weak Coverage:** **+5.68 pp** (`11.34%` triggered, n = 458)
   - **Distress Zone (`Altman Z < 1.8`):** **+5.47 pp** (`9.58%` triggered, n = 387)
   - **Pledged Shares (`> 25%`):** **+3.17 pp** (`5.57%` triggered, n = 225)
@@ -39,9 +48,9 @@ A transparent, rule-based fundamental credit-risk screening framework applied to
 1. **7-File One-to-One Merge (`4,668` exact keys):** Merged `Annual_P_L_1_final.csv`, `Balance_Sheet_final.csv`, `cash_flow_statments_final.csv`, `ratios_1_final.csv`, `other_metrics_final.csv`, `price_final.csv`, and `t1_prices.csv` using `how="inner"` and `validate="one_to_one"` on `join_key` (100% overlap, zero duplicates, 17 purposeful columns; see [dataset/DATASET_README.md](dataset/DATASET_README.md) for source documentation).
 2. **Separating Bank & Finance Firms:** Excluded **628 Bank & Finance companies** (`13.45%` of the dataset) because interest is core operating revenue for financial institutions and Altman Z-Score is not designed for bank/NBFC balance sheets. One additional mining stock (`Divine Power`) with missing prices was dropped, leaving **4,039 non-financial corporates**.
 3. **Investigating Missing Values Before Filling or Dropping:**
-   - **Missing `Price to Earning` (`1,041` rows):** **95.0%** (`989` firms) have `Net profit <= 0` — P/E is economically undefined for loss-makers, not missing at random, so all rows were retained.
-   - **Missing `Debt to equity` (`333` non-financial rows):** Cross-checking `Balance_Sheet_final.csv` and `other_metrics_final.csv` revealed **295 balance-sheet-insolvent firms (`88.6%`)** with `Net worth < 0` and `Debt > 0`. Upgrading `flag_heavy_debt` to include `(Net worth < 0) & (Debt > 0)` prevents insolvent firms from silently receiving a `0`.
-   - **Cash-Flow Flag Upgrade:** Replaced the initial `flag_paper_profits` (`Net profit > 0 & CFO < 0`) with `flag_negative_cfo` (`CFO < 0`) after standalone testing showed loss-making cash burners (`-5.36%` median return) were being grouped into `flag = 0`.
+   - **Missing `Price to Earning` (`1,041` rows):** **95.0%** (989 firms) have `Net profit <= 0`. P/E is economically undefined for loss-makers, not missing at random, so all rows were retained.
+   - **Missing `Debt to equity` (`333` non-financial rows):** Cross-checking `Balance_Sheet_final.csv` and `other_metrics_final.csv` revealed **295 balance-sheet-insolvent firms (`88.6%`)** with `Net worth < 0` and `Debt > 0`. Upgrading `flag_heavy_debt` to include `(Net worth < 0) & (Debt > 0)` prevents insolvent firms from silently passing as "low risk".
+   - **Cash-Flow Flag Upgrade:** Replaced the initial `flag_paper_profits` (`Net profit > 0 & CFO < 0`) with `flag_negative_cfo` (`CFO < 0`) after standalone testing showed loss-making cash burners (`-5.36%` median return) were being grouped into `flag = 0` (i.e safe).
 
 ### Risk Scoring Framework (0–5 Points)
 
@@ -62,8 +71,8 @@ Companies are summed across the 5 flags into `risk_score` (`0–5`) and assigned
 > [!IMPORTANT]
 > **Data Quality Check:** Three red flags strongly suggest that the "future stock prices, t_1" in this public dataset were artificially generated from the companies' starting financials, rather than pulled from actual NSE/BSE stock market closing prices:
 > 1. **Tick-Size Anomaly:** Real Indian stocks trade in ₹0.05 increments (prices end in .00 or .05). While 73.1% of the starting prices follow this rule, only 19.3% of the future prices do which is almost exactly what you would expect from random number generation (20%).
-> 2. **Missing Fat Tails:** Real stock markets are unpredictable, with occasional sharp crashes and breakout rallies. In this dataset, price changes follow a neat, textbook bell curve with unusually tight limits (-24.6% to +27.4%) and none of the extreme outliers seen in live trading.
-> 3.  **Unusually High Factor Correlation:** Too-Good-to-Be-True Predictability: The future returns line up far too closely with basic financial health scores (such as Interest Coverage Ratio and Altman Z-Score), much more tightly than ever happens in the messy real-world stock market.
+> 2. **Missing Fat Tails:** Real stock markets are unpredictable, with occasional sharp crashes and breakout rallies. In this dataset, price changes follow a neat, textbook Gaussian bell curve with unusually tight limits (-24.6% to +27.4%) and none of the extreme outliers seen in live trading.
+> 3.  **Unusually High Factor Correlation:** The future returns line up far too closely with basic financial health scores (such as Interest Coverage Ratio and Altman Z-Score), much more tightly than ever happens in the messy real-world stock market.
 >
 > **Interpretation:** The T₀ → T₁ backtest validates **internal scoring alignment and monotonic risk separation**, *not* live-market trading alpha.
 
@@ -89,7 +98,7 @@ All **6 companies** triggering every single risk flag (5 of 6 have negative net 
 ## Methodological Caveats & Next Steps
 
 - **Value Trap Sample Size:** Among "cheap" profitable stocks (`0 < P/E ≤ 15`, n = 424), Low Risk (`-2.32%`, n = 367) outperformed High Risk (`-4.01%`, n = 4) by **+1.69 pp**. However, because financially distressed companies are rarely profitable, only 4 High Risk firms qualified for this group, making the result a helpful illustration rather than statistically conclusive proof.
-- **Altman Z Scope & Non-Operating Income:** Altman's original `< 1.8` threshold was calibrated for public manufacturing firms (non-manufacturing Z''-score uses `< 1.1`). Additionally, one-off `Other income` can occasionally inflate `Interest Coverage Ratio` (e.g., `SKIL Infrastr`), and silent `NaN → 0` defaults remain on minor missing fields (`Altman Z`: 38 rows, `CFO`: 15 rows, `Pledged %`: 14 rows).
+- **Altman Z Scope & Non-Operating Income:** The standard Altman Z-Score cutoff (below 1.8) is built for manufacturers (non-manufacturers use below 1.1), one-off income can occasionally inflate Interest Coverage (e.g., SKIL Infrastructure), and a handful of missing fields defaulted to zero (38 Altman Z, 15 CFO, 14 Pledged %).
 
 ---
 
