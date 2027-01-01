@@ -6,23 +6,25 @@ A transparent, rule-based fundamental credit-risk screening framework applied to
 
 ## Key Findings (Executive Summary)
 
-Higher Risk Consistently Means Lower Returns: Typical future returns drop steadily as a company's risk tier rises—from +0.06% for Low Risk firms (3,095 companies) to -2.42% for Moderate Risk (677), down to -5.98% for High Risk (267). That is a statistically reliable 6.04 percentage-point gap between the safest and riskiest groups.
+- **Higher Risk Consistently Means Lower Returns:** Typical future returns drop steadily as a company's risk tier rises, from +0.06% for Low Risk firms (3,095 companies) to -2.42% for Moderate Risk (677), down to -5.98% for High Risk (267). That is a statistically reliable 6.04 percentage-point gap between the safest and riskiest groups.
 
-Works Across Every Company Size: The same pattern holds whether you look at tiny, mid-sized, or large companies—Low Risk firms outperform High Risk firms in every bracket:
+- **Consistent Across Every Company Size:** The same pattern holds whether you look at tiny, mid-sized, or large companies. Low Risk firms outperform High Risk firms monotonically within every market-cap bucket.
+
+| Company Size | Low Risk | Moderate Risk | High Risk |
+| :--- | :---: | :---: | :---: |
+| **Micro-cap** (< ₹100 Cr) | `-2.61%` (n = 964) | `-3.03%` (n = 379) | `-6.23%` (n = 180) |
+| **Small-cap** (₹100–1,000 Cr) | `-0.45%` (n = 994) | `-1.28%` (n = 204) | `-5.28%` (n = 70) |
+| **Mid/Large-cap** (≥ ₹1,000 Cr) | `+2.68%` (n = 1,137) | `+0.10%` (n = 94) | `-6.95%` (n = 17) |
 
 
-- **Monotonic Risk Separation:** Forward median returns decline steadily across tiers: **+0.06%** (Low Risk 0–1, n = 3,095) → **-2.42%** (Moderate Risk 2, n = 677) → **-5.98%** (High Risk 3–5, n = 267) — a **6.04 percentage-point** Low-vs-High spread (Mann-Whitney *p* = 4.73 × 10⁻⁴¹).
-- **Consistent Across Company Sizes:** Risk separation holds strictly monotonically within every market-cap bucket:
-  - **Micro-cap (under ₹100 Cr):** `-2.61%` (n = 964) → `-3.03%` (n = 379) → `-6.23%` (n = 180)
-  - **Small-cap (₹100–1,000 Cr):** `-0.45%` (n = 994) → `-1.28%` (n = 204) → `-5.28%` (n = 70)
-  - **Mid/Large-cap (₹1,000 Cr+):** `+2.68%` (n = 1,137) → `+0.10%` (n = 94) → `-6.95%` (n = 17)
-- **Every Individual Warning Sign Adds Value: On its own, avoiding each of the 5 risk flags led to better typical returns:** (`flag = 0` minus `flag = 1` median forward return):
+- **Every Individual Warning Sign Adds Value:** On its own, avoiding each of the 5 risk flags led to better typical returns:
   - **Heavy Debt / Insolvency & Weak Coverage:** **+5.68 pp** (`11.34%` triggered, n = 458)
   - **Distress Zone (Altman Z < 1.8):** **+5.47 pp** (`9.58%` triggered, n = 387)
   - **Pledged Shares (> 25%):** **+3.17 pp** (`5.57%` triggered, n = 225)
   - **Weak Fundamentals (Piotroski ≤ 3):** **+2.34 pp** (`20.20%` triggered, n = 816)
   - **Negative Operating Cash Flow (CFO < 0):** **+1.02 pp** (`33.40%` triggered, n = 1,349)
-- **Highest-Risk Industries (30+ companies, vs. 23.4% universe average):** **Textiles - Cotton/Blended (41.4%)**, **Construction (36.8%)**, and **Entertainment / Electronic Media Software (36.3%)**.
+
+- **Highest-Risk Industries** Compared to the 23.4% market average (among industries with 30+ companies), risk is most concentrated in **Textiles - Cotton/Blended** (41.4%), **Construction** (36.8%), and **Entertainment / Electronic Media Software** (36.3%).
 
 ---
 
@@ -76,7 +78,7 @@ Companies are summed across the 5 flags into `risk_score` (`0–5`) and assigned
 
 ## Extreme High-Risk Watchlist (`risk_score == 5`)
 
-All **6 companies** triggering every single risk flag (5 of 6 have negative net worth and blank Debt/Equity — caught directly by our balance-sheet insolvency fix):
+All **6 companies** triggering every single risk flag (5 of 6 have negative net worth and blank Debt/Equity. This was caught directly by the balance-sheet insolvency fix):
 
 | Name | Industry | Market Cap (₹ Cr) | Altman Z | Debt / Equity | Net Worth (₹ Cr) | Piotroski | Forward Return |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
