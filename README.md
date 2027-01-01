@@ -60,12 +60,12 @@ Companies are summed across the 5 flags into `risk_score` (`0–5`) and assigned
 ## Data Forensics & Validation Transparency
 
 > [!IMPORTANT]
-> **Reproducible Forensic Check (Cell 19):** Three statistical anomalies strongly indicate that `t_1_price` in this public T0/T1 dataset is **synthetically linked to T0 fundamentals** rather than live NSE/BSE exchange closing prices:
-> 1. **Tick-Size Anomaly:** `73.1%` of `Current Price` values end in valid ₹0.05 ticks (`.00`/`.05`), versus only **`19.3%`** of `t_1_price` values (matching a uniform random last digit, 1/5 = 20%).
-> 2. **Missing Fat Tails:** `forward_return_pct` exhibits **excess kurtosis = `-0.017`** (textbook Gaussian bell curve) and tight bounds (`-24.61%` to `+27.38%`), whereas real equity returns have heavy fat tails.
-> 3. **Unusually High Factor Correlation:** Single-factor Spearman rank correlation with `Interest Coverage Ratio` reaches **`+0.474`** (and `+0.433` with `Altman Z Score`), far above live equity markets.
+> **Data Quality Check:** Three red flags strongly suggest that the "future stock prices, t_1" in this public dataset were artificially generated from the companies' starting financials, rather than pulled from actual NSE/BSE stock market closing prices:
+> 1. **Tick-Size Anomaly:** Real Indian stocks trade in ₹0.05 increments (prices end in .00 or .05). While 73.1% of the starting prices follow this rule, only 19.3% of the future prices do which is almost exactly what you would expect from random number generation (20%).
+> 2. **Missing Fat Tails:** Real stock markets are unpredictable, with occasional sharp crashes and breakout rallies. In this dataset, price changes follow a neat, textbook bell curve with unusually tight limits (-24.6% to +27.4%) and none of the extreme outliers seen in live trading.
+> 3.  **Unusually High Factor Correlation:** Too-Good-to-Be-True Predictability: The future returns line up far too closely with basic financial health scores (such as Interest Coverage Ratio and Altman Z-Score), much more tightly than ever happens in the messy real-world stock market.
 >
-> **Interpretation:** The T0 → T1 backtest validates **internal scoring alignment and monotonic risk separation**, *not* live-market trading alpha.
+> **Interpretation:** The T₀ → T₁ backtest validates **internal scoring alignment and monotonic risk separation**, *not* live-market trading alpha.
 
 ---
 
@@ -88,34 +88,11 @@ All **6 companies** triggering every single risk flag (5 of 6 have negative net 
 
 ## Methodological Caveats & Next Steps
 
-- **Value Trap Sample Size:** Among "cheap" profitable stocks (`0 < P/E ≤ 15`, n = 424), Low Risk (`-2.32%`, n = 367) outperformed High Risk (`-4.01%`, n = 4) by **+1.69 pp**, but only **n = 4** High Risk firms carry a positive P/E ≤ 15 (illustrative only, as distressed firms are usually loss-making).
+- **Value Trap Sample Size:** Among "cheap" profitable stocks (`0 < P/E ≤ 15`, n = 424), Low Risk (`-2.32%`, n = 367) outperformed High Risk (`-4.01%`, n = 4) by **+1.69 pp**. However, because financially distressed companies are rarely profitable, only 4 High Risk firms qualified for this group, making the result a helpful illustration rather than statistically conclusive proof.
 - **Altman Z Scope & Non-Operating Income:** Altman's original `< 1.8` threshold was calibrated for public manufacturing firms (non-manufacturing Z''-score uses `< 1.1`). Additionally, one-off `Other income` can occasionally inflate `Interest Coverage Ratio` (e.g., `SKIL Infrastr`), and silent `NaN → 0` defaults remain on minor missing fields (`Altman Z`: 38 rows, `CFO`: 15 rows, `Pledged %`: 14 rows).
-- **Phase 2 Roadmap:**
-  - Build an interactive **Streamlit** corporate credit screener with company search and flag breakdown cards.
-  - Add **sector-relative peer benchmarking** and Altman Z''-score support for non-manufacturing corporates.
-  - Validate the scoring framework against live historical NSE/BSE exchange price series.
 
 ---
 
-## Repository Structure
-
-```plaintext
-.
-├── charts/
-│   ├── 01_risk_tier_returns.png
-│   ├── 02_risk_flag_prevalence.png
-│   └── 03_top_risky_industries.png
-├── dataset/
-│   ├── DATASET_README.md
-│   └── *.csv                          # Source T0 financial sheets & T1 prices
-├── notebooks/
-│   └── 01_credit_fundamental_risk_model.ipynb
-├── outputs/
-│   └── corporate_credit_risk_scores.csv
-├── .gitignore
-├── README.md
-└── requirements.txt
-```
 
 ## How to Run
 
