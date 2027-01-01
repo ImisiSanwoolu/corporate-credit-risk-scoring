@@ -11,22 +11,18 @@ Higher Risk Consistently Means Lower Returns: Typical future returns drop steadi
 Works Across Every Company Size: The same pattern holds whether you look at tiny, mid-sized, or large companies—Low Risk firms outperform High Risk firms in every bracket:
 
 
-
-
-
-
-- **Monotonic Risk Separation:** Forward median returns decline steadily across tiers: **+0.06%** (`Low Risk 0–1`, n = 3,095) → **-2.42%** (`Moderate Risk 2`, n = 677) → **-5.98%** (`High Risk 3–5`, n = 267) — a **6.04 percentage-point** Low-vs-High spread (Mann-Whitney *p* = 4.73 × 10⁻⁴¹).
+- **Monotonic Risk Separation:** Forward median returns decline steadily across tiers: **+0.06%** (Low Risk 0–1, n = 3,095) → **-2.42%** (Moderate Risk 2, n = 677) → **-5.98%** (High Risk 3–5, n = 267) — a **6.04 percentage-point** Low-vs-High spread (Mann-Whitney *p* = 4.73 × 10⁻⁴¹).
 - **Consistent Across Company Sizes:** Risk separation holds strictly monotonically within every market-cap bucket:
-  - **Micro-cap (`under ₹100 Cr`):** `-2.61%` (n = 964) → `-3.03%` (n = 379) → `-6.23%` (n = 180)
-  - **Small-cap (`₹100–1,000 Cr`):** `-0.45%` (n = 994) → `-1.28%` (n = 204) → `-5.28%` (n = 70)
-  - **Mid/Large-cap (`₹1,000 Cr+`):** `+2.68%` (n = 1,137) → `+0.10%` (n = 94) → `-6.95%` (n = 17)
+  - **Micro-cap (under ₹100 Cr):** `-2.61%` (n = 964) → `-3.03%` (n = 379) → `-6.23%` (n = 180)
+  - **Small-cap (₹100–1,000 Cr):** `-0.45%` (n = 994) → `-1.28%` (n = 204) → `-5.28%` (n = 70)
+  - **Mid/Large-cap (₹1,000 Cr+):** `+2.68%` (n = 1,137) → `+0.10%` (n = 94) → `-6.95%` (n = 17)
 - **Every Individual Warning Sign Adds Value: On its own, avoiding each of the 5 risk flags led to better typical returns:** (`flag = 0` minus `flag = 1` median forward return):
   - **Heavy Debt / Insolvency & Weak Coverage:** **+5.68 pp** (`11.34%` triggered, n = 458)
-  - **Distress Zone (`Altman Z < 1.8`):** **+5.47 pp** (`9.58%` triggered, n = 387)
-  - **Pledged Shares (`> 25%`):** **+3.17 pp** (`5.57%` triggered, n = 225)
-  - **Weak Fundamentals (`Piotroski ≤ 3`):** **+2.34 pp** (`20.20%` triggered, n = 816)
-  - **Negative Operating Cash Flow (`CFO < 0`):** **+1.02 pp** (`33.40%` triggered, n = 1,349)
-- **Highest-Risk Industries (30+ companies, vs. 23.4% universe average):** **Textiles - Cotton/Blended (`41.4%`)**, **Construction (`36.8%`)**, and **Entertainment / Electronic Media Software (`36.3%`)**.
+  - **Distress Zone (Altman Z < 1.8):** **+5.47 pp** (`9.58%` triggered, n = 387)
+  - **Pledged Shares (> 25%):** **+3.17 pp** (`5.57%` triggered, n = 225)
+  - **Weak Fundamentals (Piotroski ≤ 3):** **+2.34 pp** (`20.20%` triggered, n = 816)
+  - **Negative Operating Cash Flow (CFO < 0):** **+1.02 pp** (`33.40%` triggered, n = 1,349)
+- **Highest-Risk Industries (30+ companies, vs. 23.4% universe average):** **Textiles - Cotton/Blended (41.4%)**, **Construction (36.8%)**, and **Entertainment / Electronic Media Software (36.3%)**.
 
 ---
 
@@ -45,12 +41,12 @@ Works Across Every Company Size: The same pattern holds whether you look at tiny
 
 ## Methodology & Data Integrity Decisions
 
-1. **7-File One-to-One Merge (`4,668` exact keys):** Merged `Annual_P_L_1_final.csv`, `Balance_Sheet_final.csv`, `cash_flow_statments_final.csv`, `ratios_1_final.csv`, `other_metrics_final.csv`, `price_final.csv`, and `t1_prices.csv` using `how="inner"` and `validate="one_to_one"` on `join_key` (100% overlap, zero duplicates, 17 purposeful columns; see [dataset/DATASET_README.md](dataset/DATASET_README.md) for source documentation).
-2. **Separating Bank & Finance Firms:** Excluded **628 Bank & Finance companies** (`13.45%` of the dataset) because interest is core operating revenue for financial institutions and Altman Z-Score is not designed for bank/NBFC balance sheets. One additional mining stock (`Divine Power`) with missing prices was dropped, leaving **4,039 non-financial corporates**.
+1. **7-File One-to-One Merge (4,668 exact keys):** Merged `Annual_P_L_1_final.csv`, `Balance_Sheet_final.csv`, `cash_flow_statments_final.csv`, `ratios_1_final.csv`, `other_metrics_final.csv`, `price_final.csv`, and `t1_prices.csv` using `how="inner"` and `validate="one_to_one"` on `join_key` (100% overlap, zero duplicates, 17 purposeful columns; see [dataset/DATASET_README.md](dataset/DATASET_README.md) for source documentation).
+2. **Separating Bank & Finance Firms:** Excluded **628 Bank & Finance companies** (13.45% of the dataset) because interest is core operating revenue for financial institutions and Altman Z-Score is not designed for bank/NBFC balance sheets. One additional mining stock (`Divine Power`) with missing prices was dropped, leaving **4,039 non-financial corporates**.
 3. **Investigating Missing Values Before Filling or Dropping:**
-   - **Missing `Price to Earning` (`1,041` rows):** **95.0%** (989 firms) have `Net profit <= 0`. P/E is economically undefined for loss-makers, not missing at random, so all rows were retained.
-   - **Missing `Debt to equity` (`333` non-financial rows):** Cross-checking `Balance_Sheet_final.csv` and `other_metrics_final.csv` revealed **295 balance-sheet-insolvent firms (`88.6%`)** with `Net worth < 0` and `Debt > 0`. Upgrading `flag_heavy_debt` to include `(Net worth < 0) & (Debt > 0)` prevents insolvent firms from silently passing as "low risk".
-   - **Cash-Flow Flag Upgrade:** Replaced the initial `flag_paper_profits` (`Net profit > 0 & CFO < 0`) with `flag_negative_cfo` (`CFO < 0`) after standalone testing showed loss-making cash burners (`-5.36%` median return) were being grouped into `flag = 0` (i.e safe).
+   - **Missing Price to Earning (1,041 rows):** **95.0%** (989 firms) were simply unprofitable. P/E is economically undefined for loss-makers, not missing at random, so all rows were retained.
+   - **Missing Debt to equity (333 non-financial rows):** Cross-checking `Balance_Sheet_final.csv` and `other_metrics_final.csv` revealed **295 balance-sheet-insolvent firms (88.6%)** with deficit Net worth and leverage. Upgrading `flag_heavy_debt` to include '(Net worth < 0) & (Debt > 0)' prevents insolvent firms from silently passing as 'low risk'.
+   - **Cash-Flow Flag Upgrade:** Replaced the initial `flag_paper_profits` (Net profit > 0 & CFO < 0) with `flag_negative_cfo` (CFO < 0) after standalone testing showed loss-making cash burners (-5.36% median return) were being grouped into 'flag = 0' (i.e as safe).
 
 ### Risk Scoring Framework (0–5 Points)
 
@@ -95,9 +91,9 @@ All **6 companies** triggering every single risk flag (5 of 6 have negative net 
 
 ---
 
-## Methodological Caveats & Next Steps
+## Methodological Caveats
 
-- **Value Trap Sample Size:** Among "cheap" profitable stocks (`0 < P/E ≤ 15`, n = 424), Low Risk (`-2.32%`, n = 367) outperformed High Risk (`-4.01%`, n = 4) by **+1.69 pp**. However, because financially distressed companies are rarely profitable, only 4 High Risk firms qualified for this group, making the result a helpful illustration rather than statistically conclusive proof.
+- **Value Trap Sample Size:** Among "cheap" profitable stocks (`0 < P/E ≤ 15`, n = 424), Low Risk (-2.32%, n = 367) outperformed High Risk (-4.01%, n = 4) by **+1.69 pp**. However, because financially distressed companies are rarely profitable, only 4 High Risk firms qualified for this group, making the result a helpful illustration rather than statistically conclusive proof.
 - **Altman Z Scope & Non-Operating Income:** The standard Altman Z-Score cutoff (below 1.8) is built for manufacturers (non-manufacturers use below 1.1), one-off income can occasionally inflate Interest Coverage (e.g., SKIL Infrastructure), and a handful of missing fields defaulted to zero (38 Altman Z, 15 CFO, 14 Pledged %).
 
 ---
